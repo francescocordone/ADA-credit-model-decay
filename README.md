@@ -7,8 +7,8 @@ replicates that situation on Lending Club data: a logistic regression and an XGB
 are trained on 36-month loans issued in 2009-2011, frozen, and tested on every quarter from
 2012Q1 to 2015Q4, to measure when their performance starts to drop and why.
 
-This repository is published in stages. This first stage contains the setup, the data
-download and the cleaning of the loans; the models and the analysis follow (see Roadmap).
+This repository is published in stages. This second stage adds the models and the quarterly
+monitoring to the data stages; the analysis of why the models degrade follows (see Roadmap).
 
 ## Installation
 
@@ -29,17 +29,21 @@ one saved and saves what the next one needs.
 ```
 python code/01_get_data.py
 jupyter nbconvert --to notebook --execute --inplace code/02_clean.ipynb
+jupyter nbconvert --to notebook --execute --inplace code/03_models.ipynb
+jupyter nbconvert --to notebook --execute --inplace code/04_monitoring.ipynb
 ```
 
-The notebook can also be opened in Jupyter and run with Restart & Run All.
+The notebooks can also be opened in Jupyter and run with Restart & Run All.
 
 | Stage | File | What it does | Main output | Time |
 | --- | --- | --- | --- | --- |
 | 1 | `code/01_get_data.py` | Downloads the raw file and keeps the 36-month loans issued 2009-2015 | `data/interim/lc_36m_2009_2015.parquet` | 3-10 min (download) |
 | 2 | `code/02_clean.ipynb` | Target, cohort, features, occupation groups, sample | `data/processed/loans_clean.parquet` | under 1 min |
+| 3 | `code/03_models.ipynb` | Logistic regression, XGBoost and the Lending Club grade as a benchmark | `data/processed/scores.parquet`, `models/` | under 1 min |
+| 4 | `code/04_monitoring.ipynb` | Gini, calibration and PSI per quarter, with traffic lights | `data/processed/monitoring.csv` | 1-4 min |
 
-`code/helpers.py` holds the paths, the feature lists and the plotting style shared by the
-stages; the functions of the later stages are added together with them. Every figure and
+`code/helpers.py` holds the paths, the feature lists and every function used by more than
+one stage; the functions of the last stages are added together with them. Every figure and
 result table is written to `figures/` by the code; nothing in that folder is edited by hand.
 The seed is 42 everywhere.
 
@@ -59,15 +63,12 @@ loans per quarter from 2012, 211,505 loans in total.
 ## Compute
 
 Developed and run on a laptop: Intel Core i5-1135G7 (4 cores), 8 GB of RAM, Windows 11,
-Python 3.14.3, no GPU. After the download, the cleaning stage runs in under a minute. A fresh
-clone of the project, run in this order, reproduced every result table exactly.
+Python 3.14.3, no GPU. After the download, stages 2 to 4 run in 2 to 6 minutes (the longer
+time is on battery power). A fresh clone of the project, run in this order, reproduced every
+result table exactly.
 
 ## Roadmap
 
-- **Models and monitoring:** `code/03_models.ipynb` trains the logistic regression and
-  XGBoost on 2009-2011, with the Lending Club grade as a benchmark;
-  `code/04_monitoring.ipynb` tests the three models on every quarter from 2012Q1 to 2015Q4
-  for discrimination (Gini), calibration and stability (PSI), with traffic lights.
 - **Why the models degrade:** `code/05_drift.ipynb` separates a different population, a
   changed relationship and a shifted level, and looks at occupations and at a PCA of the
   features; `code/06_extensions.ipynb` adds a Gaussian process trend of the quarterly results
