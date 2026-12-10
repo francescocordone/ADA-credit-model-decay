@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -114,6 +115,21 @@ def bootstrap_gini(target, score, n_boot=200, seed=SEED):
         resampled.append(gini(target[rows], score[rows]))
     low, high = np.percentile(resampled, [2.5, 97.5])
     return gini(target, score), low, high
+
+
+def bootstrap_coefficients(model, X, target, n_boot=100, seed=SEED):
+    # Same idea for the coefficients of a logistic regression: refit it on
+    # resampled loans and see how much each coefficient moves. A change
+    # smaller than this interval can be noise.
+    X, target = np.asarray(X), np.asarray(target)
+    rng = np.random.default_rng(seed)
+    coefficients = clone(model).fit(X, target).coef_[0]
+    resampled = []
+    for _ in range(n_boot):
+        rows = rng.integers(0, len(target), len(target))
+        resampled.append(clone(model).fit(X[rows], target[rows]).coef_[0])
+    low, high = np.percentile(resampled, [2.5, 97.5], axis=0)
+    return coefficients, low, high
 
 
 def psi(reference, current, bins=10):

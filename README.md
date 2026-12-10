@@ -7,9 +7,6 @@ replicates that situation on Lending Club data: a logistic regression and an XGB
 are trained on 36-month loans issued in 2009-2011, frozen, and tested on every quarter from
 2012Q1 to 2015Q4, to measure when their performance starts to drop and why.
 
-This repository is published in stages. This second stage adds the models and the quarterly
-monitoring to the data stages; the analysis of why the models degrade follows (see Roadmap).
-
 ## Installation
 
 Python 3.11 or later.
@@ -31,6 +28,8 @@ python code/01_get_data.py
 jupyter nbconvert --to notebook --execute --inplace code/02_clean.ipynb
 jupyter nbconvert --to notebook --execute --inplace code/03_models.ipynb
 jupyter nbconvert --to notebook --execute --inplace code/04_monitoring.ipynb
+jupyter nbconvert --to notebook --execute --inplace code/05_drift.ipynb
+jupyter nbconvert --to notebook --execute --inplace code/06_extensions.ipynb
 ```
 
 The notebooks can also be opened in Jupyter and run with Restart & Run All.
@@ -41,11 +40,12 @@ The notebooks can also be opened in Jupyter and run with Restart & Run All.
 | 2 | `code/02_clean.ipynb` | Target, cohort, features, occupation groups, sample | `data/processed/loans_clean.parquet` | under 1 min |
 | 3 | `code/03_models.ipynb` | Logistic regression, XGBoost and the Lending Club grade as a benchmark | `data/processed/scores.parquet`, `models/` | under 1 min |
 | 4 | `code/04_monitoring.ipynb` | Gini, calibration and PSI per quarter, with traffic lights | `data/processed/monitoring.csv` | 1-4 min |
+| 5 | `code/05_drift.ipynb` | Why the models degrade: population, relationship, level, occupation, PCA | tables and figures | 4-10 min |
+| 6 | `code/06_extensions.ipynb` | Gaussian process trend and borrower clusters | tables and figures | 1 min |
 
 `code/helpers.py` holds the paths, the feature lists and every function used by more than
-one stage; the functions of the last stages are added together with them. Every figure and
-result table is written to `figures/` by the code; nothing in that folder is edited by hand.
-The seed is 42 everywhere.
+one stage. Every figure and result table is written to `figures/` by the code; nothing in
+that folder is edited by hand. The seed is 42 everywhere.
 
 ## Data
 
@@ -63,23 +63,15 @@ loans per quarter from 2012, 211,505 loans in total.
 ## Compute
 
 Developed and run on a laptop: Intel Core i5-1135G7 (4 cores), 8 GB of RAM, Windows 11,
-Python 3.14.3, no GPU. After the download, stages 2 to 4 run in 2 to 6 minutes (the longer
-time is on battery power). A fresh clone of the project, run in this order, reproduced every
-result table exactly.
-
-## Roadmap
-
-- **Why the models degrade:** `code/05_drift.ipynb` separates a different population, a
-  changed relationship and a shifted level, and looks at occupations and at a PCA of the
-  features; `code/06_extensions.ipynb` adds a Gaussian process trend of the quarterly results
-  and borrower clusters. The step-by-step pipeline of the project, `PIPELINE.md`, and the
-  final README come with this stage.
+Python 3.14.3, no GPU. After the download the whole pipeline runs in 8 to 17 minutes (the
+longer time is on battery power). A fresh clone of the repository, run in this order,
+reproduced every result table exactly.
 
 ## Use of AI
 
 The idea and the research question, the setup of the analysis and the pipeline are the
 author's own work. The author wrote the pipeline as a step-by-step plan, a kind of
 pseudo-code that sets the data rules, the models, the tests and the thresholds of every
-stage. Claude Code (Anthropic) helped the author write the code from that plan and was used
-for debugging. Every code file states this in its first line. The full declaration of AI use
-is in the paper.
+stage. Most of the code was written with Claude Code (Anthropic) from that plan; the author
+reviewed, ran and edited it, and Claude Code was also used for debugging. Every code file
+states this in its first line. The full declaration of AI use is in the paper.
