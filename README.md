@@ -14,7 +14,7 @@ are trained on 36-month loans issued in 2009-2011, frozen, and tested on every q
 
 ## Installation
 
-Python 3.11 or later.
+Python 3.12 or later.
 
 ```
 python -m venv .venv
@@ -71,6 +71,10 @@ Developed and run on a laptop: Intel Core i5-1135G7 (4 cores), 8 GB of RAM, Wind
 Python 3.14.3, no GPU. After the download the whole pipeline runs in 8 to 17 minutes (the
 longer time is on battery power). A fresh clone of the repository, run in this order,
 reproduced every result table exactly.
+
+The project was also run on the course's Nuvolos workspace (Python 3.12.12): the whole
+pipeline took 3 minutes and 28 seconds, download included, and every result table matched
+the published one.
 
 ## Use of AI
 
