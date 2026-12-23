@@ -7,6 +7,11 @@ replicates that situation on Lending Club data: a logistic regression and an XGB
 are trained on 36-month loans issued in 2009-2011, frozen, and tested on every quarter from
 2012Q1 to 2015Q4, to measure when their performance starts to drop and why.
 
+## Paper and video
+
+- **Paper:** [paper.pdf](paper.pdf)
+- **Video presentation:** <https://youtu.be/vO6DpH-ujrA>
+
 ## Installation
 
 Python 3.11 or later.
